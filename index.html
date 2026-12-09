@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mietshaus-Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -46,6 +47,7 @@
     .stat { background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid var(--border); }
     .stat-label { font-size: 0.8rem; color: var(--muted); }
     .stat-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .chart-box { position: relative; height: 240px; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.95rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
@@ -144,6 +146,21 @@
           </table>
         </div>
       </div>
+
+      <!-- DIAGRAMME -->
+      <div class="card">
+        <h3>Tagesverbrauch Wärme (letzte 30 Tage)</h3>
+        <div class="chart-box">
+          <canvas id="dailyChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Monatsverbrauch Wärme</h3>
+        <div class="chart-box">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -155,6 +172,9 @@
     let isAdmin = false;
     let unitsMap = {};
     let allReadings = [];
+    let allDailyReadings = [];
+    let dailyChartInstance = null;
+    let monthlyChartInstance = null;
 
     const loginView = document.getElementById("loginView");
     const appView = document.getElementById("appView");
@@ -265,12 +285,13 @@
     }
 
     async function loadReadings() {
-      const { data, error } = await sb
-        .from("monthly_readings")
-        .select("*")
-        .order("month", { ascending: false });
+      const [monthlyRes, dailyRes] = await Promise.all([
+        sb.from("monthly_readings").select("*").order("month", { ascending: false }),
+        sb.from("daily_readings").select("*").order("day", { ascending: true })
+      ]);
 
-      allReadings = error ? [] : (data || []);
+      allReadings = monthlyRes.error ? [] : (monthlyRes.data || []);
+      allDailyReadings = dailyRes.error ? [] : (dailyRes.data || []);
       renderReadings();
     }
 
@@ -283,31 +304,99 @@
         ? allReadings
         : allReadings.filter(r => r.unit_id === filter);
 
+      const dailyRows = filter === "all"
+        ? allDailyReadings
+        : allDailyReadings.filter(r => r.unit_id === filter);
+
       if (rows.length === 0) {
         statsGrid.innerHTML = "";
         tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Noch keine Zählerstände vorhanden.</td></tr>`;
-        return;
+      } else {
+        const sumHeat = rows.reduce((s, r) => s + (Number(r.heat_kwh) || 0), 0);
+        const sumPower = rows.reduce((s, r) => s + (Number(r.power_kwh) || 0), 0);
+        const latestWater = Number(rows[0].water_meter_m3) || 0;
+
+        statsGrid.innerHTML = `
+          <div class="stat"><div class="stat-label">Wärme gesamt</div><div class="stat-value">${sumHeat.toFixed(1)} kWh</div></div>
+          <div class="stat"><div class="stat-label">Strom gesamt</div><div class="stat-value">${sumPower.toFixed(1)} kWh</div></div>
+          <div class="stat"><div class="stat-label">Letzter Wasserstand</div><div class="stat-value">${latestWater.toFixed(2)} m³</div></div>
+        `;
+
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>${(r.month || "").slice(0, 7)}</td>
+            ${isAdmin ? `<td>${unitsMap[r.unit_id]?.name || r.unit_id}</td>` : ""}
+            <td>${r.heat_kwh ?? "-"}</td>
+            <td>${r.power_kwh ?? "-"}</td>
+            <td>${r.water_meter_m3 ?? "-"}</td>
+          </tr>
+        `).join("");
       }
 
-      const sumHeat = rows.reduce((s, r) => s + (Number(r.heat_kwh) || 0), 0);
-      const sumPower = rows.reduce((s, r) => s + (Number(r.power_kwh) || 0), 0);
-      const latestWater = Number(rows[0].water_meter_m3) || 0;
+      renderCharts(rows, dailyRows);
+    }
 
-      statsGrid.innerHTML = `
-        <div class="stat"><div class="stat-label">Wärme gesamt</div><div class="stat-value">${sumHeat.toFixed(1)} kWh</div></div>
-        <div class="stat"><div class="stat-label">Strom gesamt</div><div class="stat-value">${sumPower.toFixed(1)} kWh</div></div>
-        <div class="stat"><div class="stat-label">Letzter Wasserstand</div><div class="stat-value">${latestWater.toFixed(2)} m³</div></div>
-      `;
+    function renderCharts(monthlyRows, dailyRows) {
+      // 1. Tagesbalken (letzte 30 Tage, nach Tag gruppiert)
+      const dailyMap = {};
+      dailyRows.forEach(r => {
+        const key = (r.day || "").slice(0, 10);
+        if (!key) return;
+        dailyMap[key] = (dailyMap[key] || 0) + (Number(r.heat_kwh) || 0);
+      });
+      const sortedDays = Object.keys(dailyMap).sort().slice(-30);
+      const dayLabels = sortedDays.map(d => `${d.slice(8, 10)}.${d.slice(5, 7)}.`);
+      const dayValues = sortedDays.map(d => Number(dailyMap[d].toFixed(2)));
 
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${(r.month || "").slice(0, 7)}</td>
-          ${isAdmin ? `<td>${unitsMap[r.unit_id]?.name || r.unit_id}</td>` : ""}
-          <td>${r.heat_kwh ?? "-"}</td>
-          <td>${r.power_kwh ?? "-"}</td>
-          <td>${r.water_meter_m3 ?? "-"}</td>
-        </tr>
-      `).join("");
+      if (dailyChartInstance) dailyChartInstance.destroy();
+      dailyChartInstance = new Chart(document.getElementById("dailyChart"), {
+        type: "bar",
+        data: {
+          labels: dayLabels,
+          datasets: [{
+            label: "Wärme (kWh)",
+            data: dayValues,
+            backgroundColor: "#3b82f6",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // 2. Monatsbalken (chronologisch sortiert, nach Monat gruppiert)
+      const monthlyMap = {};
+      monthlyRows.forEach(r => {
+        const key = (r.month || "").slice(0, 7);
+        if (!key) return;
+        monthlyMap[key] = (monthlyMap[key] || 0) + (Number(r.heat_kwh) || 0);
+      });
+      const sortedMonths = Object.keys(monthlyMap).sort();
+      const monthValues = sortedMonths.map(m => Number(monthlyMap[m].toFixed(2)));
+
+      if (monthlyChartInstance) monthlyChartInstance.destroy();
+      monthlyChartInstance = new Chart(document.getElementById("monthlyChart"), {
+        type: "bar",
+        data: {
+          labels: sortedMonths,
+          datasets: [{
+            label: "Wärme (kWh)",
+            data: monthValues,
+            backgroundColor: "#1e3a8a",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
     }
 
     initApp();
