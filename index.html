@@ -91,7 +91,10 @@
 
       <!-- ADMIN: NEUER ZÄHLERSTAND -->
       <div id="adminPanel" class="card hidden">
-        <h3>Neuen Monatswert eintragen (Vermieter)</h3>
+        <h3>Monatswert eintragen / ergänzen (Vermieter)</h3>
+        <p style="color: var(--muted); font-size: 0.85rem; margin-top: -8px;">
+          Leere Felder bleiben unverändert (automatische Wärmewerte werden nicht überschrieben).
+        </p>
         <form id="readingForm">
           <div class="grid">
             <div>
@@ -104,15 +107,15 @@
             </div>
             <div>
               <label for="heatInput">Wärme (kWh)</label>
-              <input id="heatInput" type="number" step="0.01" placeholder="z. B. 420" />
+              <input id="heatInput" type="number" step="0.01" placeholder="leer = unverändert" />
             </div>
             <div>
               <label for="powerInput">Strom (kWh)</label>
-              <input id="powerInput" type="number" step="0.01" placeholder="z. B. 180" />
+              <input id="powerInput" type="number" step="0.01" placeholder="leer = unverändert" />
             </div>
             <div>
               <label for="waterInput">Wasser (m³)</label>
-              <input id="waterInput" type="number" step="0.01" placeholder="z. B. 5.5" />
+              <input id="waterInput" type="number" step="0.01" placeholder="z. B. 125.4" />
             </div>
           </div>
           <button type="submit">Speichern</button>
@@ -202,22 +205,35 @@
       loginView.classList.remove("hidden");
     });
 
-    // Neuen Wert speichern (Admin)
+    // Wert speichern oder ergänzen (Admin)
     document.getElementById("readingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("readingMsg");
       msg.className = "msg";
+
+      const unit_id = document.getElementById("unitSelect").value;
+      const month = document.getElementById("monthInput").value + "-01";
+      const heatVal = document.getElementById("heatInput").value.trim();
+      const powerVal = document.getElementById("powerInput").value.trim();
+      const waterVal = document.getElementById("waterInput").value.trim();
+
+      if (heatVal === "" && powerVal === "" && waterVal === "") {
+        msg.className = "msg error";
+        msg.textContent = "Bitte mindestens einen Wert eingeben.";
+        return;
+      }
+
       msg.textContent = "Speichere...";
 
-      const payload = {
-        unit_id: document.getElementById("unitSelect").value,
-        month: document.getElementById("monthInput").value + "-01",
-        heat_kwh: parseFloat(document.getElementById("heatInput").value) || 0,
-        power_kwh: parseFloat(document.getElementById("powerInput").value) || 0,
-        water_meter_m3: parseFloat(document.getElementById("waterInput").value) || 0
-      };
+      const payload = { unit_id, month };
+      if (heatVal !== "") payload.heat_kwh = parseFloat(heatVal);
+      if (powerVal !== "") payload.power_kwh = parseFloat(powerVal);
+      if (waterVal !== "") payload.water_meter_m3 = parseFloat(waterVal);
 
-      const { error } = await sb.from("monthly_readings").insert([payload]);
+      const { error } = await sb
+        .from("monthly_readings")
+        .upsert([payload], { onConflict: "unit_id,month" });
+
       if (error) {
         msg.className = "msg error";
         msg.textContent = "Fehler beim Speichern: " + error.message;
