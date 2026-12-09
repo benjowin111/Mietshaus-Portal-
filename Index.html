@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mietshaus-Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 820px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; margin-top: 12px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 1rem; background: #fff;
+    }
+    button {
+      margin-top: 16px; padding: 10px 16px; border: none; border-radius: 8px;
+      background: var(--primary); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #e5e7eb; color: var(--text); margin-top: 0; }
+    button.secondary:hover { background: #d1d5db; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .stat { background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid var(--border); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+    .table-wrap { overflow-x: auto; }
+    .msg { margin-top: 12px; font-size: 0.9rem; font-weight: 600; }
+    .msg.error { color: var(--danger); }
+    .msg.success { color: var(--success); }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; background: #dbeafe; color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- LOGIN -->
+    <div id="loginView" class="card">
+      <h1>Mietshaus-Portal</h1>
+      <p style="color: var(--muted); margin-top: -8px;">Bitte mit E-Mail und Passwort anmelden.</p>
+      <form id="loginForm">
+        <label for="email">E-Mail</label>
+        <input id="email" type="email" required placeholder="name@beispiel.de" />
+        <label for="password">Passwort</label>
+        <input id="password" type="password" required placeholder="••••••••" />
+        <button type="submit" style="width: 100%;">Anmelden</button>
+        <div id="loginMsg" class="msg error"></div>
+      </form>
+    </div>
+
+    <!-- APP -->
+    <div id="appView" class="hidden">
+      <div class="card header">
+        <div>
+          <h2 style="margin-bottom: 4px;">Mietshaus-Portal</h2>
+          <span id="userEmail" style="color: var(--muted); font-size: 0.9rem;"></span>
+          <span id="roleBadge" class="badge" style="margin-left: 8px;"></span>
+        </div>
+        <button id="logoutBtn" class="secondary">Abmelden</button>
+      </div>
+
+      <!-- ADMIN: NEUER ZÄHLERSTAND -->
+      <div id="adminPanel" class="card hidden">
+        <h3>Neuen Monatswert eintragen (Vermieter)</h3>
+        <form id="readingForm">
+          <div class="grid">
+            <div>
+              <label for="unitSelect">Wohnung</label>
+              <select id="unitSelect" required></select>
+            </div>
+            <div>
+              <label for="monthInput">Monat</label>
+              <input id="monthInput" type="month" required />
+            </div>
+            <div>
+              <label for="heatInput">Wärme (kWh)</label>
+              <input id="heatInput" type="number" step="0.01" placeholder="z. B. 420" />
+            </div>
+            <div>
+              <label for="powerInput">Strom (kWh)</label>
+              <input id="powerInput" type="number" step="0.01" placeholder="z. B. 180" />
+            </div>
+            <div>
+              <label for="waterInput">Wasser (m³)</label>
+              <input id="waterInput" type="number" step="0.01" placeholder="z. B. 5.5" />
+            </div>
+          </div>
+          <button type="submit">Speichern</button>
+          <div id="readingMsg" class="msg"></div>
+        </form>
+      </div>
+
+      <!-- ÜBERSICHT -->
+      <div class="card">
+        <div class="header" style="margin-bottom: 12px;">
+          <h3 id="overviewTitle" style="margin: 0;">Verbrauchsübersicht</h3>
+          <select id="filterUnit" class="hidden" style="width: auto; min-width: 160px;"></select>
+        </div>
+
+        <div id="statsGrid" class="grid" style="margin-bottom: 16px;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Monat</th>
+                <th id="colUnit" class="hidden">Wohnung</th>
+                <th>Wärme (kWh)</th>
+                <th>Strom (kWh)</th>
+                <th>Wasser (m³)</th>
+              </tr>
+            </thead>
+            <tbody id="readingsBody">
+              <tr><td colspan="5" style="color: var(--muted);">Lade Daten...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://dfyhoobsjrkhhztdnydr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_RFEgxzL0Ou6IrfLjgBvU0g_NVXscLJN";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let isAdmin = false;
+    let unitsMap = {};
+    let allReadings = [];
+
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginMsg = document.getElementById("loginMsg");
+
+    // Login
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginMsg.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginMsg.textContent = "Anmeldung fehlgeschlagen: " + error.message;
+      } else {
+        await initApp();
+      }
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+
+    // Neuen Wert speichern (Admin)
+    document.getElementById("readingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("readingMsg");
+      msg.className = "msg";
+      msg.textContent = "Speichere...";
+
+      const payload = {
+        unit_id: document.getElementById("unitSelect").value,
+        month: document.getElementById("monthInput").value + "-01",
+        heat_kwh: parseFloat(document.getElementById("heatInput").value) || 0,
+        power_kwh: parseFloat(document.getElementById("powerInput").value) || 0,
+        water_meter_m3: parseFloat(document.getElementById("waterInput").value) || 0
+      };
+
+      const { error } = await sb.from("monthly_readings").insert([payload]);
+      if (error) {
+        msg.className = "msg error";
+        msg.textContent = "Fehler beim Speichern: " + error.message;
+      } else {
+        msg.className = "msg success";
+        msg.textContent = "Wert erfolgreich gespeichert.";
+        document.getElementById("heatInput").value = "";
+        document.getElementById("powerInput").value = "";
+        document.getElementById("waterInput").value = "";
+        await loadReadings();
+      }
+    });
+
+    document.getElementById("filterUnit").addEventListener("change", renderReadings);
+
+    async function initApp() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) {
+        loginView.classList.remove("hidden");
+        appView.classList.add("hidden");
+        return;
+      }
+
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      document.getElementById("userEmail").textContent = user.email;
+
+      // Prüfen, ob Admin
+      const { data: adminRow } = await sb
+        .from("app_admins")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      isAdmin = !!adminRow;
+      document.getElementById("roleBadge").textContent = isAdmin ? "Vermieter" : "Mieter";
+      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
+      document.getElementById("colUnit").classList.toggle("hidden", !isAdmin);
+
+      // Wohnungen laden
+      const { data: units } = await sb.from("units").select("*").order("id");
+      unitsMap = {};
+      (units || []).forEach(u => { unitsMap[u.id] = u; });
+
+      if (isAdmin) {
+        const unitSelect = document.getElementById("unitSelect");
+        const filterUnit = document.getElementById("filterUnit");
+        unitSelect.innerHTML = "";
+        filterUnit.innerHTML = '<option value="all">Alle Wohnungen</option>';
+        (units || []).forEach(u => {
+          unitSelect.innerHTML += `<option value="${u.id}">${u.name}</option>`;
+          filterUnit.innerHTML += `<option value="${u.id}">${u.name}</option>`;
+        });
+        filterUnit.classList.remove("hidden");
+        document.getElementById("overviewTitle").textContent = "Alle Verbräuche";
+      } else {
+        document.getElementById("filterUnit").classList.add("hidden");
+        const myUnit = (units || []).find(u => u.tenant_user_id === user.id);
+        document.getElementById("overviewTitle").textContent = myUnit
+          ? `Wohnung: ${myUnit.name}`
+          : "Keine Wohnung zugeordnet";
+      }
+
+      await loadReadings();
+    }
+
+    async function loadReadings() {
+      const { data, error } = await sb
+        .from("monthly_readings")
+        .select("*")
+        .order("month", { ascending: false });
+
+      allReadings = error ? [] : (data || []);
+      renderReadings();
+    }
+
+    function renderReadings() {
+      const tbody = document.getElementById("readingsBody");
+      const statsGrid = document.getElementById("statsGrid");
+      const filter = isAdmin ? document.getElementById("filterUnit").value : "all";
+
+      const rows = filter === "all"
+        ? allReadings
+        : allReadings.filter(r => r.unit_id === filter);
+
+      if (rows.length === 0) {
+        statsGrid.innerHTML = "";
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Noch keine Zählerstände vorhanden.</td></tr>`;
+        return;
+      }
+
+      const sumHeat = rows.reduce((s, r) => s + (Number(r.heat_kwh) || 0), 0);
+      const sumPower = rows.reduce((s, r) => s + (Number(r.power_kwh) || 0), 0);
+      const latestWater = Number(rows[0].water_meter_m3) || 0;
+
+      statsGrid.innerHTML = `
+        <div class="stat"><div class="stat-label">Wärme gesamt</div><div class="stat-value">${sumHeat.toFixed(1)} kWh</div></div>
+        <div class="stat"><div class="stat-label">Strom gesamt</div><div class="stat-value">${sumPower.toFixed(1)} kWh</div></div>
+        <div class="stat"><div class="stat-label">Letzter Wasserstand</div><div class="stat-value">${latestWater.toFixed(2)} m³</div></div>
+      `;
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${(r.month || "").slice(0, 7)}</td>
+          ${isAdmin ? `<td>${unitsMap[r.unit_id]?.name || r.unit_id}</td>` : ""}
+          <td>${r.heat_kwh ?? "-"}</td>
+          <td>${r.power_kwh ?? "-"}</td>
+          <td>${r.water_meter_m3 ?? "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
