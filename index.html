@@ -37,7 +37,7 @@
       border: 1px solid var(--border);
     }
     h1, h2, h3 { margin-top: 0; color: var(--text); }
-    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 600; background: var(--primary-light); color: var(--primary);
@@ -64,29 +64,37 @@
     /* News Banner */
     .news-banner {
       background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;
-      border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .news-banner-title { font-weight: 700; font-size: 0.92rem; color: #92400e; }
+    .news-banner-content { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .news-banner-title { font-weight: 700; font-size: 0.9rem; color: #92400e; }
     .news-banner-link {
-      font-size: 0.85rem; font-weight: 600; color: #b45309; background: none; border: none;
+      align-self: flex-start;
+      font-size: 0.83rem; font-weight: 600; color: #b45309; background: none; border: none;
       padding: 0; text-decoration: underline; cursor: pointer;
     }
+    .news-banner-close {
+      flex-shrink: 0; background: transparent; color: #92400e; border: none;
+      font-size: 1.15rem; line-height: 1; padding: 4px 8px; border-radius: 6px;
+    }
+    .news-banner-close:hover { background: rgba(245, 158, 11, 0.15); }
 
     /* Tabs */
     .tabs {
-      display: flex; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 12px;
-      margin-bottom: 14px; overflow-x: auto;
+      display: flex; gap: 4px; background: #e2e8f0; padding: 4px; border-radius: 12px;
+      margin-bottom: 14px;
     }
     .tab-btn {
       flex: 1; white-space: nowrap; background: transparent; color: var(--muted);
-      padding: 9px 12px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+      padding: 9px 8px; border-radius: 9px; font-size: 0.88rem; font-weight: 600;
+      text-align: center;
     }
     .tab-btn:hover { background: rgba(255,255,255,0.5); color: var(--text); }
     .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
     /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi {
       background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid var(--border);
       border-top: 3px solid var(--primary);
@@ -95,31 +103,41 @@
     .kpi.power { border-top-color: var(--power); }
     .kpi.water { border-top-color: var(--water); }
     .kpi.cost { border-top-color: var(--cost); }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
-    .kpi-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+    .kpi-value { font-size: 1.32rem; font-weight: 800; margin-top: 4px; }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
     /* Chart Switcher */
-    .chart-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chart-controls {
+      display: flex; gap: 6px; margin-bottom: 12px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chart-controls::-webkit-scrollbar { display: none; }
     .pill-btn {
+      flex-shrink: 0; white-space: nowrap;
       padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
       background: #f1f5f9; color: var(--muted); border: 1px solid var(--border);
     }
     .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .chart-box { position: relative; height: 260px; }
+    .chart-box { position: relative; height: 270px; }
 
     /* Table */
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    .sub-val { display: block; font-size: 0.76rem; color: var(--muted); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.month-alt { background: #f8fafc; }
+    tr.month-divider td { border-top: 2px solid #cbd5e1; }
+    .sub-val { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+    .scroll-hint { display: none; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; text-align: right; }
 
     /* News & Contact */
     .news-item { padding: 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border); margin-bottom: 10px; }
     .news-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
-    .news-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-    .news-body { font-size: 0.92rem; white-space: pre-line; margin: 0; }
+    .news-title { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+    .news-body { font-size: 0.92rem; white-space: pre-line; margin: 0; line-height: 1.55; }
 
     .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
     .contact-btn {
@@ -137,10 +155,20 @@
     .legal-text { font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .btn-full-mobile { margin-top: 14px; }
     .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 600; }
     .msg.error { color: var(--danger); }
     .msg.success { color: var(--success); }
     .hidden { display: none !important; }
+
+    @media (max-width: 560px) {
+      body { padding: 10px; }
+      .card { padding: 14px; }
+      .tab-btn { font-size: 0.8rem; padding: 8px 4px; }
+      .kpi-value { font-size: 1.2rem; }
+      .scroll-hint { display: block; }
+      .btn-full-mobile { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -162,31 +190,34 @@
     <!-- APP -->
     <div id="appView" class="hidden">
       <!-- HEADER -->
-      <div class="card header-row" style="padding: 14px 18px;">
+      <div class="card header-row" style="padding: 12px 16px;">
         <div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <h2 id="portalTitle" style="margin: 0; font-size: 1.2rem;">Heiderstraße 1</h2>
+            <h2 id="portalTitle" style="margin: 0; font-size: 1.15rem;">Heiderstraße 1</h2>
             <span id="roleBadge" class="badge"></span>
           </div>
-          <span id="userEmail" style="color: var(--muted); font-size: 0.83rem;"></span>
+          <span id="userSubline" style="color: var(--muted); font-size: 0.82rem;"></span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <select id="filterUnit" class="hidden" style="width: auto; padding: 7px 10px; font-size: 0.88rem;"></select>
-          <button id="logoutBtn" class="secondary" style="padding: 7px 12px; font-size: 0.85rem;">Abmelden</button>
+          <select id="filterUnit" class="hidden" style="width: auto; padding: 6px 10px; font-size: 0.86rem;"></select>
+          <button id="logoutBtn" class="secondary" style="padding: 6px 12px; font-size: 0.84rem;">Abmelden</button>
         </div>
       </div>
 
       <!-- NEWS BANNER -->
       <div id="newsBanner" class="news-banner hidden">
-        <div class="news-banner-title">📢 <span id="newsBannerText"></span></div>
-        <button class="news-banner-link" onclick="switchTab('info')">Alle Infos ansehen →</button>
+        <div class="news-banner-content">
+          <div class="news-banner-title">📢 <span id="newsBannerText"></span></div>
+          <button class="news-banner-link" onclick="switchTab('info')">Alle Infos ansehen →</button>
+        </div>
+        <button class="news-banner-close" aria-label="Banner schließen" onclick="dismissBanner()">×</button>
       </div>
 
       <!-- NAVIGATION TABS -->
       <div class="tabs">
         <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Übersicht</button>
         <button class="tab-btn" data-tab="history" onclick="switchTab('history')">Verlauf</button>
-        <button class="tab-btn" data-tab="info" onclick="switchTab('info')">Haus-Infos & Kontakt</button>
+        <button class="tab-btn" data-tab="info" onclick="switchTab('info')">Infos</button>
         <button id="adminTabBtn" class="tab-btn hidden" data-tab="admin" onclick="switchTab('admin')">Verwaltung</button>
       </div>
 
@@ -199,7 +230,7 @@
 
         <div class="card">
           <div class="header-row" style="margin-bottom: 10px;">
-            <h3 id="chartTitle" style="margin: 0; font-size: 1.05rem;">Verbrauchsverlauf</h3>
+            <h3 id="chartTitle" style="margin: 0; font-size: 1.02rem;">Verbrauchsverlauf</h3>
           </div>
           <div class="chart-controls">
             <button class="pill-btn active" data-metric="heat" onclick="setChartMetric('heat')">Wärme (Monat)</button>
@@ -217,22 +248,23 @@
       <!-- TAB 2: VERLAUF -->
       <div id="tab-history" class="hidden">
         <div class="card">
-          <div class="header-row" style="margin-bottom: 12px;">
+          <div class="header-row" style="margin-bottom: 10px;">
             <h3 style="margin: 0; font-size: 1.05rem;">Monatsübersicht</h3>
             <select id="filterYear" style="width: auto; padding: 6px 10px; font-size: 0.88rem;">
               <option value="all">Alle Jahre</option>
             </select>
           </div>
+          <div class="scroll-hint">← seitlich wischen für Wasser &amp; Kosten →</div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Monat</th>
                   <th id="colUnit" class="hidden">Wohnung</th>
-                  <th>Wärme</th>
-                  <th>Strom</th>
-                  <th>Wasser</th>
-                  <th>ca. Kosten*</th>
+                  <th class="num">Wärme</th>
+                  <th class="num">Strom</th>
+                  <th class="num">Wasser</th>
+                  <th class="num">ca. Kosten*</th>
                 </tr>
               </thead>
               <tbody id="readingsBody">
@@ -241,7 +273,7 @@
             </table>
           </div>
           <p style="font-size: 0.78rem; color: var(--muted); margin: 12px 0 0 0;">
-            * Unverbindliche Schätzung der reinen Verbrauchskosten ohne Grundpreise/Verteilverluste (Details unter „Haus-Infos“).
+            * Unverbindliche Schätzung der reinen Verbrauchskosten ohne Grundpreise/Verteilverluste (Details unter „Infos“).
           </p>
         </div>
       </div>
@@ -258,7 +290,7 @@
         <div class="card">
           <h3 style="font-size: 1.05rem; margin-bottom: 4px;">💬 Frage oder Störung melden</h3>
           <p style="color: var(--muted); font-size: 0.88rem; margin-top: 0;">
-            Bei Fragen zum Verbrauch oder technischen Problemen erreichst du mich direkt hier:
+            Bei Fragen zum Verbrauch oder technischen Problemen erreichst du uns direkt hier:
           </p>
           <div class="contact-grid">
             <a id="waLink" href="#" target="_blank" class="contact-btn btn-wa">WhatsApp schreiben</a>
@@ -266,7 +298,7 @@
           </div>
 
           <details>
-            <summary>ℹ️ Hinweise zur Berechnung & hinterlegte Tarife</summary>
+            <summary>ℹ️ Hinweise zur Berechnung &amp; hinterlegte Tarife</summary>
             <div class="legal-text">
               <p><strong>Hinterlegte Arbeitspreise (brutto inkl. MwSt.):</strong></p>
               <ul style="margin: 4px 0 10px 18px; padding: 0;">
@@ -289,7 +321,7 @@
         <div class="card">
           <h3 style="font-size: 1.05rem; margin-bottom: 4px;">Monatswert eintragen / ergänzen</h3>
           <p style="color: var(--muted); font-size: 0.84rem; margin-top: 0;">
-            Leere Felder bleiben unverändert (automatische Wärmewerte werden nicht überschrieben).
+            Leere Felder bleiben unverändert (automatische Wärmewerte werden nicht überschrieben). Komma oder Punkt bei Dezimalzahlen sind beide möglich.
           </p>
           <form id="readingForm">
             <div class="form-grid">
@@ -303,18 +335,18 @@
               </div>
               <div>
                 <label for="heatInput">Wärme (kWh)</label>
-                <input id="heatInput" type="number" step="0.01" placeholder="leer = unverändert" />
+                <input id="heatInput" type="text" inputmode="decimal" placeholder="leer = unverändert" />
               </div>
               <div>
                 <label for="powerInput">Strom (kWh)</label>
-                <input id="powerInput" type="number" step="0.01" placeholder="leer = unverändert" />
+                <input id="powerInput" type="text" inputmode="decimal" placeholder="leer = unverändert" />
               </div>
               <div>
                 <label for="waterInput">Wasserstand (m³)</label>
-                <input id="waterInput" type="number" step="0.01" placeholder="z. B. 8.01" />
+                <input id="waterInput" type="text" inputmode="decimal" placeholder="z. B. 8,01" />
               </div>
             </div>
-            <button type="submit" style="margin-top: 14px;">Speichern</button>
+            <button type="submit" class="btn-full-mobile">Speichern</button>
             <div id="readingMsg" class="msg"></div>
           </form>
         </div>
@@ -326,7 +358,7 @@
             <input id="newsTitle" type="text" required placeholder="z. B. Strom- & Gaspreise ab 01.01.2027" />
             <label for="newsBody">Nachricht</label>
             <textarea id="newsBody" required placeholder="Kurze Info für alle Mieter..."></textarea>
-            <button type="submit" style="margin-top: 12px;">Veröffentlichen</button>
+            <button type="submit" class="btn-full-mobile">Veröffentlichen</button>
             <div id="newsMsg" class="msg"></div>
           </form>
         </div>
@@ -355,6 +387,52 @@
       return year <= 2026 ? TARIFFS[2026] : (TARIFFS[year] || TARIFFS[2027]);
     }
 
+    // Deutsches Zahlenformat
+    function fmtNum(val, decimals = 1) {
+      return Number(val).toLocaleString("de-DE", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function parseDecimalInput(raw) {
+      const cleaned = raw.trim().replace(",", ".");
+      if (cleaned === "") return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    // Chart.js Plugin: Werte direkt über den Balken zeichnen
+    const barValueLabelsPlugin = {
+      id: "barValueLabels",
+      afterDatasetsDraw(chart) {
+        const opts = chart.options.plugins && chart.options.plugins.barValueLabels;
+        if (!opts || !opts.enabled) return;
+
+        const { ctx } = chart;
+        const dataset = chart.data.datasets[0];
+        const meta = chart.getDatasetMeta(0);
+        if (!dataset || !meta || meta.hidden) return;
+
+        const count = dataset.data.length;
+        ctx.save();
+        ctx.font = count > 6
+          ? "700 10px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+          : "700 11.5px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+
+        meta.data.forEach((bar, i) => {
+          const val = dataset.data[i];
+          if (val === null || val === undefined || val === 0) return;
+          const label = opts.formatter ? opts.formatter(val, count) : String(val);
+          ctx.fillText(label, bar.x, bar.y - 5);
+        });
+        ctx.restore();
+      }
+    };
+
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let isAdmin = false;
@@ -365,6 +443,7 @@
     let allAnnouncements = [];
     let currentMetric = "heat";
     let chartInstance = null;
+    let bannerDismissed = false;
 
     // === NAVIGATION ===
     function switchTab(tabName) {
@@ -382,6 +461,11 @@
         btn.classList.toggle("active", btn.dataset.metric === metric);
       });
       renderChart();
+    }
+
+    function dismissBanner() {
+      bannerDismissed = true;
+      document.getElementById("newsBanner").classList.add("hidden");
     }
 
     // === AUTH ===
@@ -405,6 +489,22 @@
       document.getElementById("loginView").classList.remove("hidden");
     });
 
+    // === ADMIN: VORHANDENE WERTE ALS PLATZHALTER ANZEIGEN ===
+    function updateAdminPlaceholders() {
+      if (!isAdmin) return;
+      const unitId = document.getElementById("unitSelect").value;
+      const monthKey = document.getElementById("monthInput").value;
+      const existing = enrichedReadings.find(r => String(r.unit_id) === String(unitId) && r.monthKey === monthKey);
+
+      document.getElementById("heatInput").placeholder =
+        existing && existing.heat_kwh != null ? `aktuell: ${fmtNum(existing.heat_kwh, 1)} kWh` : "leer = unverändert";
+      document.getElementById("powerInput").placeholder =
+        existing && existing.power_kwh != null ? `aktuell: ${fmtNum(existing.power_kwh, 1)} kWh` : "leer = unverändert"; document.getElementById("waterInput").placeholder = existing && existing.water_meter_m3 != null ? `aktuell: ${fmtNum(existing.water_meter_m3, 2)} m³` : "z. B. 8,01";
+    }
+
+    document.getElementById("unitSelect").addEventListener("change", updateAdminPlaceholders);
+    document.getElementById("monthInput").addEventListener("change", updateAdminPlaceholders);
+
     // === ADMIN: ZÄHLERSTAND SPEICHERN ===
     document.getElementById("readingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -413,11 +513,17 @@
 
       const unit_id = document.getElementById("unitSelect").value;
       const month = document.getElementById("monthInput").value + "-01";
-      const heatVal = document.getElementById("heatInput").value.trim();
-      const powerVal = document.getElementById("powerInput").value.trim();
-      const waterVal = document.getElementById("waterInput").value.trim();
+      const heatNum = parseDecimalInput(document.getElementById("heatInput").value);
+      const powerNum = parseDecimalInput(document.getElementById("powerInput").value);
+      const waterNum = parseDecimalInput(document.getElementById("waterInput").value);
 
-      if (heatVal === "" && powerVal === "" && waterVal === "") {
+      if (Number.isNaN(heatNum) || Number.isNaN(powerNum) || Number.isNaN(waterNum)) {
+        msg.className = "msg error";
+        msg.textContent = "Bitte gültige Zahlen eingeben (z. B. 8,01).";
+        return;
+      }
+
+      if (heatNum === null && powerNum === null && waterNum === null) {
         msg.className = "msg error";
         msg.textContent = "Bitte mindestens einen Wert eingeben.";
         return;
@@ -425,9 +531,9 @@
 
       msg.textContent = "Speichere...";
       const payload = { unit_id, month };
-      if (heatVal !== "") payload.heat_kwh = parseFloat(heatVal);
-      if (powerVal !== "") payload.power_kwh = parseFloat(powerVal);
-      if (waterVal !== "") payload.water_meter_m3 = parseFloat(waterVal);
+      if (heatNum !== null) payload.heat_kwh = heatNum;
+      if (powerNum !== null) payload.power_kwh = powerNum;
+      if (waterNum !== null) payload.water_meter_m3 = waterNum;
 
       const { error } = await sb.from("monthly_readings").upsert([payload], { onConflict: "unit_id,month" });
       if (error) {
@@ -462,6 +568,7 @@
         msg.textContent = "Mitteilung veröffentlicht.";
         document.getElementById("newsTitle").value = "";
         document.getElementById("newsBody").value = "";
+        bannerDismissed = false;
         await loadAllData();
       }
     });
@@ -486,7 +593,6 @@
 
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
-      document.getElementById("userEmail").textContent = user.email;
 
       const { data: adminRow } = await sb.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle();
       isAdmin = !!adminRow;
@@ -494,6 +600,11 @@
       document.getElementById("roleBadge").textContent = isAdmin ? "Vermieter" : "Mieter";
       document.getElementById("adminTabBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("colUnit").classList.toggle("hidden", !isAdmin);
+
+      // Aktuellen Monat im Admin-Formular vorauswählen
+      const now = new Date();
+      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      document.getElementById("monthInput").value = currentYM;
 
       const { data: units } = await sb.from("units").select("*").order("id");
       unitsMap = {};
@@ -506,16 +617,8 @@
         filterUnit.innerHTML = '<option value="all">Alle Wohnungen</option>';
         (units || []).forEach(u => {
           unitSelect.innerHTML += `<option value="${u.id}">${u.name}</option>`;
-          filterUnit.innerHTML += `<option value="${u.id}">${u.name}</option>`;
-        });
-        filterUnit.classList.remove("hidden");
-        document.getElementById("portalTitle").textContent = "Heiderstraße 1";
-        currentUnitName = "Heiderstraße 1";
-      } else {
-        document.getElementById("filterUnit").classList.add("hidden");
-        const myUnit = (units || []).find(u => u.tenant_user_id === user.id);
-        currentUnitName = myUnit ? myUnit.name : "Heiderstraße 1";
-        document.getElementById("portalTitle").textContent = myUnit ? `Wohnung ${myUnit.name}` : "Heiderstraße 1";
+          filterUnit.innerHTML += `<option value="${u.id}">${u.name}</option>`; }); filterUnit.classList.remove("hidden"); document.getElementById("portalTitle").textContent = "Heiderstraße 1"; document.getElementById("userSubline").textContent = user.email; currentUnitName = "Heiderstraße 1"; } else { document.getElementById("filterUnit").classList.add("hidden"); const myUnit = (units \vert{}\vert{} []).find(u => u.tenant_user_id === user.id); currentUnitName = myUnit ? myUnit.name : "Heiderstraße 1"; document.getElementById("portalTitle").textContent = myUnit ? `Wohnung ${myUnit.name}` : "Heiderstraße 1";
+        document.getElementById("userSubline").textContent = "Heiderstraße 1";
       }
 
       // Kontakt-Links setzen
@@ -571,6 +674,7 @@
         years.map(y => `<option value="${y}">${y}</option>`).join("");
       if (years.includes(prevYear)) filterYear.value = prevYear;
 
+      updateAdminPlaceholders();
       renderAll();
     }
 
@@ -596,7 +700,7 @@
         return;
       }
 
-      banner.classList.remove("hidden");
+      banner.classList.toggle("hidden", bannerDismissed);
       document.getElementById("newsBannerText").textContent = allAnnouncements[0].title;
 
       list.innerHTML = allAnnouncements.map(n => {
@@ -604,8 +708,7 @@
         return `
           <div class="news-item">
             <div class="news-meta">
-              <span>${d}</span>
-              ${isAdmin ? `<button class="danger-sm" onclick="deleteNews(${n.id})">Löschen</button>` : ""}
+              <span>${d}</span>${isAdmin ? `<button class="danger-sm" onclick="deleteNews(${n.id})">Löschen</button>` : ""}
             </div>
             <div class="news-title">${escapeHtml(n.title)}</div>
             <p class="news-body">${escapeHtml(n.body)}</p>
@@ -628,34 +731,39 @@
       const latestMonth = rows[rows.length - 1].monthKey;
       const latestRows = rows.filter(r => r.monthKey === latestMonth);
 
+      const hasHeat = latestRows.some(r => r.heat_kwh !== null && r.heat_kwh !== undefined);
+      const hasPower = latestRows.some(r => r.power_kwh !== null && r.power_kwh !== undefined);
       const heat = latestRows.reduce((s, r) => s + (Number(r.heat_kwh) || 0), 0);
       const power = latestRows.reduce((s, r) => s + (Number(r.power_kwh) || 0), 0);
+
       const waterUsedList = latestRows.filter(r => r.water_used_m3 !== null);
       const waterUsed = waterUsedList.length ? waterUsedList.reduce((s, r) => s + r.water_used_m3, 0) : null;
-      const latestMeter = latestRows.length === 1 && latestRows[0].water_meter_m3 != null
-        ? `Stand: ${Number(latestRows[0].water_meter_m3).toFixed(2)} m³` : "Summe aus Differenz";
+      const waterSub = latestRows.length === 1 && latestRows[0].water_meter_m3 != null
+        ? `Stand: ${fmtNum(latestRows[0].water_meter_m3, 2)} m³`
+        : (waterUsed !== null ? "Monatsverbrauch" : "noch nicht erfasst");
+
       const cost = latestRows.reduce((s, r) => s + r.est_cost, 0);
 
       label.textContent = `Letzter erfasster Monat: ${formatMonth(latestMonth)}`;
       kpiGrid.innerHTML = `
         <div class="kpi heat">
           <div class="kpi-label">Wärme</div>
-          <div class="kpi-value">${heat.toFixed(1)} kWh</div>
-          <div class="kpi-sub">Tarif ${latestMonth.slice(0, 4)}</div>
+          <div class="kpi-value">${hasHeat ? fmtNum(heat, 1) + " kWh" : "–"}</div>
+          <div class="kpi-sub">${hasHeat ? "Tarif " + latestMonth.slice(0, 4) : "noch nicht erfasst"}</div>
         </div>
         <div class="kpi power">
           <div class="kpi-label">Strom</div>
-          <div class="kpi-value">${power.toFixed(1)} kWh</div>
-          <div class="kpi-sub">Tarif ${latestMonth.slice(0, 4)}</div>
+          <div class="kpi-value">${hasPower ? fmtNum(power, 1) + " kWh" : "–"}</div>
+          <div class="kpi-sub">${hasPower ? "Tarif " + latestMonth.slice(0, 4) : "noch nicht erfasst"}</div>
         </div>
         <div class="kpi water">
           <div class="kpi-label">Wasser</div>
-          <div class="kpi-value">${waterUsed !== null ? waterUsed.toFixed(2) + " m³" : "–"}</div>
-          <div class="kpi-sub">${latestMeter}</div>
+          <div class="kpi-value">${waterUsed !== null ? fmtNum(waterUsed, 2) + " m³" : "–"}</div>
+          <div class="kpi-sub">${waterSub}</div>
         </div>
         <div class="kpi cost">
           <div class="kpi-label">ca. Kosten*</div>
-          <div class="kpi-value">${cost.toFixed(2)} €</div>
+          <div class="kpi-value">${fmtNum(cost, 2)} €</div>
           <div class="kpi-sub">nur Verbrauch</div>
         </div>
       `;
@@ -679,10 +787,13 @@
         chartInstance = new Chart(ctx, {
           type: "bar",
           data: {
-            labels: days.map(d => `${d.slice(8, 10)}.${d.slice(5, 7)}.`),
-            datasets: [{ label: "Wärme (kWh)", data: days.map(d => Number(dailyMap[d].toFixed(2))), backgroundColor: "#ea580c", borderRadius: 6 }]
+            labels: days.map(d => `${d.slice(8, 10)}.${d.slice(5, 7)}.`), datasets: [{ label: "Wärme", data: days.map(d => Number(dailyMap[d].toFixed(2))), backgroundColor: "#ea580c", borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, barValueLabels: { enabled: false }, tooltip: { callbacks: { label: c => ` ${fmtNum(c.parsed.y, 1)} kWh`
+                }
+              }
+            },
+            scales: { y: { beginAtZero: true } }
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+          plugins: [barValueLabelsPlugin]
         });
         return;
       }
@@ -699,10 +810,10 @@
       const months = Object.keys(map).sort();
 
       const cfg = {
-        heat: { title: "Monatsverbrauch Wärme (kWh)", color: "#ea580c", unit: "kWh" },
-        power: { title: "Monatsverbrauch Strom (kWh)", color: "#2563eb", unit: "kWh" },
-        water: { title: "Monatsverbrauch Wasser (m³)", color: "#0891b2", unit: "m³" },
-        cost: { title: "Geschätzte Verbrauchskosten (€)", color: "#059669", unit: "€" }
+        heat:  { title: "Monatsverbrauch Wärme (kWh)",    color: "#ea580c", unit: "kWh", decimals: 1, barDecimals: 0 },
+        power: { title: "Monatsverbrauch Strom (kWh)",    color: "#2563eb", unit: "kWh", decimals: 1, barDecimals: 0 },
+        water: { title: "Monatsverbrauch Wasser (m³)",    color: "#0891b2", unit: "m³",  decimals: 2, barDecimals: 2 },
+        cost:  { title: "Geschätzte Verbrauchskosten (€)", color: "#059669", unit: "€",   decimals: 2, barDecimals: 2 }
       }[currentMetric];
 
       titleEl.textContent = cfg.title;
@@ -717,14 +828,47 @@
             borderRadius: 6
           }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            barValueLabels: {
+              enabled: months.length <= 12,
+              formatter: (val, count) => {
+                const dec = count > 6 ? 0 : cfg.barDecimals;
+                return `${fmtNum(val, dec)}${cfg.unit}`;
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: c => ` ${fmtNum(c.parsed.y, cfg.decimals)}${cfg.unit}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grace: "18%"
+            }
+          }
+        },
+        plugins: [barValueLabelsPlugin]
       });
     }
 
     function renderTable() {
       const tbody = document.getElementById("readingsBody");
       const yearFilter = document.getElementById("filterYear").value;
-      let rows = [...getFilteredReadings()].reverse();
+
+      // Sortierung: neuester Monat zuerst, innerhalb eines Monats feste Reihenfolge der Wohnungen
+      let rows = [...getFilteredReadings()].sort((a, b) => {
+        if (a.monthKey !== b.monthKey) return b.monthKey.localeCompare(a.monthKey);
+        const nameA = unitsMap[a.unit_id]?.name || String(a.unit_id);
+        const nameB = unitsMap[b.unit_id]?.name || String(b.unit_id);
+        return nameA.localeCompare(nameB, "de");
+      });
+
       if (yearFilter !== "all") rows = rows.filter(r => r.monthKey.startsWith(yearFilter));
 
       if (rows.length === 0) {
@@ -732,33 +876,21 @@
         return;
       }
 
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td><strong>${formatMonth(r.monthKey)}</strong></td>
-          ${isAdmin ? `<td>${unitsMap[r.unit_id]?.name || r.unit_id}</td>` : ""}
-          <td>${r.heat_kwh != null ? Number(r.heat_kwh).toFixed(1) + " kWh" : "–"}</td>
-          <td>${r.power_kwh != null ? Number(r.power_kwh).toFixed(1) + " kWh" : "–"}</td>
-          <td>
-            ${r.water_used_m3 !== null ? `<strong>${r.water_used_m3.toFixed(2)} m³</strong>` : "–"}
-            ${r.water_meter_m3 != null ? `<span class="sub-val">Stand: ${Number(r.water_meter_m3).toFixed(2)}</span>` : ""}
-          </td>
-          <td><strong>${r.est_cost.toFixed(2)} €</strong></td>
-        </tr>
-      `).join("");
-    }
+      let lastMonth = null;
+      let monthGroupIndex = -1;
 
-    function formatMonth(ym) {
-      if (!ym || ym.length < 7) return ym;
-      const [y, m] = ym.split("-");
-      const names = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
-      return `${names[parseInt(m, 10) - 1] || m} ${y}`;
-    }
+      tbody.innerHTML = rows.map((r, idx) => {
+        const isNewMonth = r.monthKey !== lastMonth;
+        if (isNewMonth) {
+          monthGroupIndex++;
+          lastMonth = r.monthKey;
+        }
+        const classes = [];
+        if (isAdmin && monthGroupIndex % 2 === 1) classes.push("month-alt");
+        if (isAdmin && isNewMonth && idx > 0) classes.push("month-divider");
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    initApp();
-  </script>
-</body>
-</html>
+        return `
+          <tr class="${classes.join(" ")}">
+            <td><strong>${formatMonth(r.monthKey)}</strong></td>${isAdmin ? `<td>${escapeHtml(unitsMap[r.unit_id]?.name || r.unit_id)}</td>` : ""}
+            <td class="num">${r.heat_kwh != null ? fmtNum(r.heat_kwh, 1) + " kWh" : "–"}</td>
+            <td class="num">${r.power_kwh != null ? fmtNum(r.power_kwh, 1) + " kWh" : "–"}</td>
