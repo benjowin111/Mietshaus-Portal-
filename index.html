@@ -120,7 +120,7 @@
       background: #f1f5f9; color: var(--muted); border: 1px solid var(--border);
     }
     .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .chart-box { position: relative; height: 270px; }
+    .chart-box { position: relative; height: 270px; width: 100%; }
 
     /* Table */
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -402,36 +402,42 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    // Chart.js Plugin: Werte direkt über den Balken zeichnen
-    const barValueLabelsPlugin = {
-      id: "barValueLabels",
-      afterDatasetsDraw(chart) {
-        const opts = chart.options.plugins && chart.options.plugins.barValueLabels;
-        if (!opts || !opts.enabled) return;
+    // Chart.js Plugin-Generator: Werte direkt über den Balken zeichnen (ohne Funktions-Optionen in Chart.js v4)
+    function createBarLabelPlugin(unit, barDecimals) {
+      return {
+        id: "barValueLabels",
+        afterDatasetsDraw(chart) {
+          try {
+            const { ctx } = chart;
+            const dataset = chart.data.datasets[0];
+            const meta = chart.getDatasetMeta(0);
+            if (!dataset || !meta || meta.hidden) return;
 
-        const { ctx } = chart;
-        const dataset = chart.data.datasets[0];
-        const meta = chart.getDatasetMeta(0);
-        if (!dataset || !meta || meta.hidden) return;
+            const count = dataset.data.length;
+            if (count > 12) return;
 
-        const count = dataset.data.length;
-        ctx.save();
-        ctx.font = count > 6
-          ? "700 10px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-          : "700 11.5px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-        ctx.fillStyle = "#0f172a";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
+            const dec = count > 6 ? 0 : barDecimals;
+            ctx.save();
+            ctx.font = count > 6
+              ? "700 10px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+              : "700 11.5px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+            ctx.fillStyle = "#0f172a";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
 
-        meta.data.forEach((bar, i) => {
-          const val = dataset.data[i];
-          if (val === null || val === undefined || val === 0) return;
-          const label = opts.formatter ? opts.formatter(val, count) : String(val);
-          ctx.fillText(label, bar.x, bar.y - 5);
-        });
-        ctx.restore();
-      }
-    };
+            meta.data.forEach((bar, i) => {
+              const val = dataset.data[i];
+              if (val === null || val === undefined || val === 0) return;
+              const label = `${fmtNum(val, dec)} ${unit}`;
+              ctx.fillText(label, bar.x, bar.y - 5);
+            });
+            ctx.restore();
+          } catch (e) {
+            console.error("Label-Fehler:", e);
+          }
+        }
+      };
+    }
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -808,7 +814,6 @@
             maintainAspectRatio: false,
             plugins: {
               legend: { display: false },
-              barValueLabels: { enabled: false },
               tooltip: {
                 callbacks: {
                   label: c => ` ${fmtNum(c.parsed.y, 1)} kWh`
@@ -816,8 +821,7 @@
               }
             },
             scales: { y: { beginAtZero: true } }
-          },
-          plugins: [barValueLabelsPlugin]
+          }
         });
         return;
       }
@@ -857,13 +861,6 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            barValueLabels: {
-              enabled: months.length <= 12,
-              formatter: (val, count) => {
-                const dec = count > 6 ? 0 : cfg.barDecimals;
-                return `${fmtNum(val, dec)} ${cfg.unit}`;
-              }
-            },
             tooltip: {
               callbacks: {
                 label: c => ` ${fmtNum(c.parsed.y, cfg.decimals)} ${cfg.unit}`
@@ -877,7 +874,7 @@
             }
           }
         },
-        plugins: [barValueLabelsPlugin]
+        plugins: [createBarLabelPlugin(cfg.unit, cfg.barDecimals)]
       });
     }
 
