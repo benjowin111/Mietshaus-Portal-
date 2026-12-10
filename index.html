@@ -109,15 +109,13 @@
 
     /* Chart Switcher */
     .chart-controls {
-      display: flex; gap: 6px; margin-bottom: 12px;
-      overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px;
-      scrollbar-width: none;
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
     }
-    .chart-controls::-webkit-scrollbar { display: none; }
     .pill-btn {
-      flex-shrink: 0; white-space: nowrap;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      white-space: nowrap;
+      padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
       background: #f1f5f9; color: var(--muted); border: 1px solid var(--border);
+      text-align: center;
     }
     .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .chart-box { position: relative; height: 270px; width: 100%; }
@@ -168,6 +166,19 @@
       .kpi-value { font-size: 1.2rem; }
       .scroll-hint { display: block; }
       .btn-full-mobile { width: 100%; }
+      .chart-controls {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+      }
+      .pill-btn {
+        grid-column: span 2;
+        padding: 7px 6px;
+        font-size: 0.8rem;
+      }
+      .pill-btn.pill-wide {
+        grid-column: span 3;
+      }
     }
   </style>
 </head>
@@ -233,11 +244,11 @@
             <h3 id="chartTitle" style="margin: 0; font-size: 1.02rem;">Verbrauchsverlauf</h3>
           </div>
           <div class="chart-controls">
-            <button class="pill-btn active" data-metric="heat" onclick="setChartMetric('heat')">Wärme (Monat)</button>
-            <button class="pill-btn" data-metric="power" onclick="setChartMetric('power')">Strom (Monat)</button>
-            <button class="pill-btn" data-metric="water" onclick="setChartMetric('water')">Wasser (Monat)</button>
-            <button class="pill-btn" data-metric="cost" onclick="setChartMetric('cost')">ca. Kosten (€)</button>
-            <button class="pill-btn" data-metric="daily" onclick="setChartMetric('daily')">Wärme (30 Tage)</button>
+            <button class="pill-btn active" data-metric="heat" onclick="setChartMetric('heat')">Wärme</button>
+            <button class="pill-btn" data-metric="power" onclick="setChartMetric('power')">Strom</button>
+            <button class="pill-btn" data-metric="water" onclick="setChartMetric('water')">Wasser</button>
+            <button class="pill-btn pill-wide" data-metric="cost" onclick="setChartMetric('cost')">ca. Kosten (€)</button>
+            <button class="pill-btn pill-wide" data-metric="daily" onclick="setChartMetric('daily')">Wärme (30 Tage)</button>
           </div>
           <div class="chart-box">
             <canvas id="mainChart"></canvas>
@@ -402,7 +413,7 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    // Chart.js Plugin-Generator: Werte direkt über den Balken zeichnen (ohne Funktions-Optionen in Chart.js v4)
+    // Chart.js Plugin-Generator: Werte direkt über den Balken zeichnen
     function createBarLabelPlugin(unit, barDecimals) {
       return {
         id: "barValueLabels",
