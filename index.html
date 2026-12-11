@@ -395,7 +395,7 @@
           </div>
           <div id="costLegend" class="chart-legend hidden">
             <span class="legend-item"><span class="legend-dot" style="background: var(--heat);"></span>Wärme (Zähler)</span>
-            <span class="legend-item"><span class="legend-dot" style="background: var(--loss);"></span>Heizungsverluste (<span id="legendPctText">+15 %</span>)</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--loss);"></span>Heizungsverluste</span>
             <span class="legend-item"><span class="legend-dot" style="background: var(--power);"></span>Strom</span>
             <span class="legend-item"><span class="legend-dot" style="background: var(--water);"></span>Wasser</span>
           </div>
@@ -723,7 +723,6 @@
       badge.textContent = `Faktor ${factorStr} (+${pct} %)`;
       badge.classList.toggle("locked", !isAdmin);
 
-      document.getElementById("legendPctText").textContent = `+${pct} %`;
       document.getElementById("tenantFactorValue").textContent = factorStr;
       document.getElementById("tenantFactorNote").innerHTML =
         `Fest hinterlegt durch Vermieter: <strong>${factorStr}</strong> (+${pct} %)`;
