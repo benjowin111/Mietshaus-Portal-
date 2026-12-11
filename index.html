@@ -22,6 +22,7 @@
       --power: #2563eb;
       --water: #0891b2;
       --cost: #059669;
+      --loss: #f59e0b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
@@ -41,6 +42,13 @@
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 600; background: var(--primary-light); color: var(--primary);
+    }
+    .factor-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; background: #fef3c7; color: #92400e;
+    }
+    .factor-badge.locked {
+      background: #f1f5f9; color: #475569;
     }
 
     /* Forms & Buttons */
@@ -118,9 +126,94 @@
       text-align: center;
     }
     .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-size: 0.82rem; color: var(--text);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
     .chart-box { position: relative; height: 270px; width: 100%; }
+    .chart-note {
+      font-size: 0.82rem; color: var(--muted); margin: 12px 0 0 0; line-height: 1.5;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
 
-    /* Table */
+    /* Heat Factor Slider Box */
+    .slider-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-top: 12px;
+    }
+    .slider-box.is-locked {
+      background: #f8fafc; opacity: 0.88;
+    }
+    .slider-scale {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px;
+    }
+    input[type="range"].factor-range {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 8px; padding: 0; border: none; border-radius: 999px;
+      background: #e2e8f0; outline: none; cursor: pointer;
+    }
+    input[type="range"].factor-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--loss); border: 3px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); cursor: pointer;
+    }
+    input[type="range"].factor-range::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--loss); border: 3px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); cursor: pointer;
+    }
+    input[type="range"].factor-range:disabled {
+      background: #cbd5e1 !important;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    input[type="range"].factor-range:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    input[type="range"].factor-range:disabled::-moz-range-thumb {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .slider-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 12px; flex-wrap: wrap;
+    }
+
+    /* History Summary & Table */
+    .history-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .summary-item-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    .summary-item-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-item-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -128,6 +221,31 @@
     th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
     tr.month-alt { background: #f8fafc; }
     tr.month-divider td { border-top: 2px solid #cbd5e1; }
+    tr.total-row td {
+      background: #eff6ff;
+      border-top: 2px solid #93c5fd;
+      border-bottom: none;
+      font-weight: 700;
+    }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--card);
+    }
+    th.sticky-col { background: var(--card); z-index: 3; }
+    tr.month-alt td.sticky-col { background: #f8fafc; }
+    tr.total-row td.sticky-col { background: #eff6ff; }
+
+    .unit-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+    }
     .sub-val { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
     .scroll-hint { display: none; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; text-align: right; }
 
@@ -242,16 +360,66 @@
         <div class="card">
           <div class="header-row" style="margin-bottom: 10px;">
             <h3 id="chartTitle" style="margin: 0; font-size: 1.02rem;">Verbrauchsverlauf</h3>
+            <span style="font-size: 0.76rem; color: var(--muted);">Balken antippen für Details</span>
           </div>
           <div class="chart-controls">
             <button class="pill-btn active" data-metric="heat" onclick="setChartMetric('heat')">Wärme</button>
             <button class="pill-btn" data-metric="power" onclick="setChartMetric('power')">Strom</button>
             <button class="pill-btn" data-metric="water" onclick="setChartMetric('water')">Wasser</button>
-            <button class="pill-btn pill-wide" data-metric="cost" onclick="setChartMetric('cost')">ca. Kosten (€)</button>
+            <button class="pill-btn pill-wide" data-metric="cost" onclick="setChartMetric('cost')">ca. Kosten* (€)</button>
             <button class="pill-btn pill-wide" data-metric="daily" onclick="setChartMetric('daily')">Wärme (30 Tage)</button>
+          </div>
+          <div id="costLegend" class="chart-legend hidden">
+            <span class="legend-item"><span class="legend-dot" style="background: var(--cost);"></span>Abgelesene Zählerwerte</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--loss);"></span>Heizungsverluste (<span id="legendPctText">+15 %</span>)</span>
           </div>
           <div class="chart-box">
             <canvas id="mainChart"></canvas>
+          </div>
+          <p class="chart-note">
+            <strong>* Hinweis:</strong> Der angezeigte Wärmeverbrauch (kWh) entspricht exakt deinem Wohnungszähler. In den
+            <strong>ca. Kosten*</strong> ist zusätzlich ein geschätzter Anteil (oberer Balkenteil) für Erzeugung und
+            Leitungsverluste der Heizungsanlage berücksichtigt. Verbindlich ist ausschließlich die jährliche Betriebskostenabrechnung.
+          </p>
+        </div>
+
+        <!-- KARTE: WÄRMEAUFBEREITUNG & VERTEILVERLUSTE -->
+        <div class="card">
+          <div class="header-row" style="margin-bottom: 6px;">
+            <div>
+              <h3 style="margin: 0; font-size: 1.02rem;">Wärmeaufbereitung &amp; Verteilverluste</h3>
+              <span style="font-size: 0.8rem; color: var(--muted);">Berechnungsgrundlage für den oberen Balkenteil</span>
+            </div>
+            <span id="factorBadge" class="factor-badge">Faktor 1,15 (+15 %)</span>
+          </div>
+          <p style="font-size: 0.86rem; color: var(--muted); margin: 6px 0 0 0; line-height: 1.5;">
+            Dein Wärmemengenzähler misst nur die Wärme, die direkt in deiner Wohnung ankommt. Da beim Erwärmen und
+            Verteilen im Haus zusätzlich Energie verloren geht, wird für die geschätzten Heizkosten ein kleiner Aufschlag
+            (oberer gelber Teil im Balken) dazugerechnet.
+          </p>
+
+          <div id="sliderBox" class="slider-box">
+            <div class="slider-scale">
+              <span>1,00 (0 %)</span>
+              <span id="sliderModeLabel">Nur durch Vermieter anpassbar</span>
+              <span>1,35 (+35 %)</span>
+            </div>
+            <input id="heatFactorRange" class="factor-range" type="range" min="1.00" max="1.35" step="0.01" value="1.15" disabled />
+
+            <!-- ADMIN-STEUERUNG -->
+            <div id="adminFactorControls" class="slider-actions hidden">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="heatFactorInput" style="margin: 0;">Exakter Wert:</label>
+                <input id="heatFactorInput" type="number" min="1.00" max="1.35" step="0.01" value="1.15" style="width: 92px; padding: 7px 10px;" />
+              </div>
+              <button id="saveFactorBtn" type="button" style="padding: 8px 16px;">Speichern</button>
+            </div>
+
+            <!-- MIETER-INFO (GESPERRT) -->
+            <div id="tenantFactorNote" style="font-size: 0.8rem; color: var(--muted); margin-top: 8px;">
+              Fest hinterlegt durch Vermieter: <strong id="tenantFactorValue">1,15</strong> (+15 %)
+            </div>
+            <div id="factorMsg" class="msg" style="margin-top: 6px;"></div>
           </div>
         </div>
       </div>
@@ -265,12 +433,15 @@
               <option value="all">Alle Jahre</option>
             </select>
           </div>
+
+          <div id="historySummary" class="history-summary hidden"></div>
+
           <div class="scroll-hint">← seitlich wischen für Wasser &amp; Kosten →</div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Monat</th>
+                  <th class="sticky-col">Monat</th>
                   <th id="colUnit" class="hidden">Wohnung</th>
                   <th class="num">Wärme</th>
                   <th class="num">Strom</th>
@@ -281,10 +452,11 @@
               <tbody id="readingsBody">
                 <tr><td colspan="6" style="color: var(--muted);">Lade Daten...</td></tr>
               </tbody>
+              <tfoot id="readingsFoot"></tfoot>
             </table>
           </div>
           <p style="font-size: 0.78rem; color: var(--muted); margin: 12px 0 0 0;">
-            * Unverbindliche Schätzung der reinen Verbrauchskosten ohne Grundpreise/Verteilverluste (Details unter „Infos“).
+            * Unverbindliche Schätzung inkl. Aufbereitungs-/Verlustanteil der Heizungsanlage ohne Grundpreise (Details unter „Infos“).
           </p>
         </div>
       </div>
@@ -318,8 +490,8 @@
               </ul>
               <p style="margin-bottom: 0;">
                 <strong>Rechtlicher Hinweis:</strong> Alle angezeigten Verbrauchswerte und Kostenschätzungen dienen ausschließlich
-                der unverbindlichen Orientierung. Grundpreise, Messstellengebühren, Heizkostenverteilung (z. B. 30/70-Schlüssel)
-                sowie etwaige Verteilverluste sind nicht enthalten. Maßgeblich und verbindlich ist ausschließlich die jährliche
+                der unverbindlichen Orientierung. Grundpreise, Messstellengebühren und der gesetzliche Abrechnungsschlüssel
+                (Grundkosten / Verbrauchskosten) sind nicht enthalten. Maßgeblich und verbindlich ist ausschließlich die jährliche
                 Nebenkostenabrechnung.
               </p>
             </div>
@@ -413,18 +585,18 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    // Chart.js Plugin-Generator: Werte direkt über den Balken zeichnen
-    function createBarLabelPlugin(unit, barDecimals) {
+    // Chart.js Plugin-Generator: Werte direkt über den Balken zeichnen (unterstützt Einzel- & Stapelbalken)
+    function createBarLabelPlugin(unit, barDecimals, isStacked = false) {
       return {
         id: "barValueLabels",
         afterDatasetsDraw(chart) {
           try {
             const { ctx } = chart;
-            const dataset = chart.data.datasets[0];
-            const meta = chart.getDatasetMeta(0);
-            if (!dataset || !meta || meta.hidden) return;
+            const topDatasetIndex = isStacked ? chart.data.datasets.length - 1 : 0;
+            const meta = chart.getDatasetMeta(topDatasetIndex);
+            if (!meta || meta.hidden) return;
 
-            const count = dataset.data.length;
+            const count = meta.data.length;
             if (count > 12) return;
 
             const dec = count > 6 ? 0 : barDecimals;
@@ -437,9 +609,16 @@
             ctx.textBaseline = "bottom";
 
             meta.data.forEach((bar, i) => {
-              const val = dataset.data[i];
-              if (val === null || val === undefined || val === 0) return;
-              const label = `${fmtNum(val, dec)} ${unit}`;
+              let totalVal = 0;
+              if (isStacked) {
+                chart.data.datasets.forEach(ds => {
+                  totalVal += Number(ds.data[i]) || 0;
+                });
+              } else {
+                totalVal = Number(chart.data.datasets[0].data[i]) || 0;
+              }
+              if (!totalVal) return;
+              const label = `${fmtNum(totalVal, dec)} ${unit}`;
               ctx.fillText(label, bar.x, bar.y - 5);
             });
             ctx.restore();
@@ -455,12 +634,26 @@
     let isAdmin = false;
     let currentUnitName = "Heiderstraße 1";
     let unitsMap = {};
+    let rawMonthlyData = [];
     let enrichedReadings = [];
     let allDailyReadings = [];
     let allAnnouncements = [];
     let currentMetric = "heat";
     let chartInstance = null;
     let bannerDismissed = false;
+    let heatFactor = 1.15;
+
+    // Tooltip auf Touch-Geräten schließen, wenn außerhalb eines Balkens getippt wird
+    document.addEventListener("pointerdown", (e) => {
+      if (!chartInstance) return;
+      const canvas = document.getElementById("mainChart");
+      if (!canvas) return;
+      if (!canvas.contains(e.target)) {
+        chartInstance.setActiveElements([]);
+        chartInstance.tooltip.setActiveElements([], { x: 0, y: 0 });
+        chartInstance.update("none");
+      }
+    });
 
     // === NAVIGATION ===
     function switchTab(tabName) {
@@ -484,6 +677,119 @@
       bannerDismissed = true;
       document.getElementById("newsBanner").classList.add("hidden");
     }
+
+    // === HEAT FACTOR UI & BERECHNUNG ===
+    function updateFactorUI() {
+      const pct = Math.round((heatFactor - 1) * 100);
+      const factorStr = fmtNum(heatFactor, 2);
+
+      const badge = document.getElementById("factorBadge");
+      badge.textContent = `Faktor ${factorStr} (+${pct} %)`;
+      badge.classList.toggle("locked", !isAdmin);
+
+      document.getElementById("legendPctText").textContent = `+${pct} %`;
+      document.getElementById("tenantFactorValue").textContent = factorStr;
+      document.getElementById("tenantFactorNote").innerHTML =
+        `Fest hinterlegt durch Vermieter: <strong>${factorStr}</strong> (+${pct} %)`;
+
+      const rangeEl = document.getElementById("heatFactorRange");
+      const inputEl = document.getElementById("heatFactorInput");
+      rangeEl.value = heatFactor.toFixed(2);
+      inputEl.value = heatFactor.toFixed(2);
+
+      // Track-Füllung: orange für Admin, komplett grau für Mieter
+      const ratio = ((heatFactor - 1.0) / 0.35) * 100;
+      if (isAdmin) {
+        rangeEl.disabled = false;
+        rangeEl.style.background = `linear-gradient(to right, #f59e0b 0%, #f59e0b ${ratio}%, #e2e8f0 ${ratio}%, #e2e8f0 100%)`;
+        document.getElementById("sliderBox").classList.remove("is-locked");
+        document.getElementById("sliderModeLabel").textContent = "Bearbeitbar (Admin-Modus)";
+        document.getElementById("adminFactorControls").classList.remove("hidden");
+        document.getElementById("tenantFactorNote").classList.add("hidden");
+      } else {
+        rangeEl.disabled = true;
+        rangeEl.style.background = "#cbd5e1";
+        document.getElementById("sliderBox").classList.add("is-locked");
+        document.getElementById("sliderModeLabel").textContent = "Nur durch Vermieter anpassbar";
+        document.getElementById("adminFactorControls").classList.add("hidden");
+        document.getElementById("tenantFactorNote").classList.remove("hidden");
+      }
+    }
+
+    function recalculateReadings() {
+      const lastWaterByUnit = {};
+      enrichedReadings = rawMonthlyData.map(r => {
+        let waterUsed = null;
+        if (r.water_meter_m3 !== null && r.water_meter_m3 !== undefined) {
+          const curr = Number(r.water_meter_m3);
+          if (lastWaterByUnit[r.unit_id] !== undefined) {
+            const diff = curr - lastWaterByUnit[r.unit_id];
+            waterUsed = diff >= 0 ? Number(diff.toFixed(2)) : 0;
+          }
+          lastWaterByUnit[r.unit_id] = curr;
+        }
+        const t = getTariff(r.month);
+        const rawHeatCost = (Number(r.heat_kwh) || 0) * t.heat;
+        const heatLossCost = rawHeatCost * (heatFactor - 1);
+        const powerCost = (Number(r.power_kwh) || 0) * t.power;
+        const waterCost = (waterUsed || 0) * t.water;
+
+        const baseCost = rawHeatCost + powerCost + waterCost;
+        const totalCost = baseCost + heatLossCost;
+
+        return {
+          ...r,
+          monthKey: (r.month || "").slice(0, 7),
+          water_used_m3: waterUsed,
+          base_cost: Number(baseCost.toFixed(2)),
+          loss_cost: Number(heatLossCost.toFixed(2)),
+          est_cost: Number(totalCost.toFixed(2))
+        };
+      });
+    }
+
+    document.getElementById("heatFactorRange").addEventListener("input", (e) => {
+      if (!isAdmin) return;
+      heatFactor = Math.min(1.35, Math.max(1.0, Number(e.target.value)));
+      updateFactorUI();
+      recalculateReadings();
+      renderKPIs();
+      renderChart();
+      renderTable();
+    });
+
+    document.getElementById("heatFactorInput").addEventListener("input", (e) => {
+      if (!isAdmin) return;
+      const val = Number(e.target.value);
+      if (Number.isFinite(val) && val >= 1.0 && val <= 1.35) {
+        heatFactor = Number(val.toFixed(2));
+        updateFactorUI();
+        recalculateReadings();
+        renderKPIs();
+        renderChart();
+        renderTable();
+      }
+    });
+
+    document.getElementById("saveFactorBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const msg = document.getElementById("factorMsg");
+      msg.className = "msg";
+      msg.textContent = "Speichere Faktor...";
+
+      const { error } = await sb
+        .from("portal_settings")
+        .upsert([{ id: 1, heat_factor: heatFactor, updated_at: new Date().toISOString() }], { onConflict: "id" });
+
+      if (error) {
+        msg.className = "msg error";
+        msg.textContent = "Fehler beim Speichern: " + error.message;
+      } else {
+        msg.className = "msg success";
+        msg.textContent = `Faktor ${fmtNum(heatFactor, 2)} dauerhaft gespeichert.`;
+        setTimeout(() => { msg.textContent = ""; }, 3500);
+      }
+    });
 
     // === AUTH ===
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -661,39 +967,23 @@
     }
 
     async function loadAllData() {
-      const [monthlyRes, dailyRes, newsRes] = await Promise.all([
+      const [monthlyRes, dailyRes, newsRes, settingsRes] = await Promise.all([
         sb.from("monthly_readings").select("*").order("month", { ascending: true }),
         sb.from("daily_readings").select("*").order("day", { ascending: true }),
-        sb.from("announcements").select("*").order("created_at", { ascending: false })
+        sb.from("announcements").select("*").order("created_at", { ascending: false }),
+        sb.from("portal_settings").select("heat_factor").eq("id", 1).maybeSingle()
       ]);
 
-      const rawMonthly = monthlyRes.error ? [] : (monthlyRes.data || []);
+      rawMonthlyData = monthlyRes.error ? [] : (monthlyRes.data || []);
       allDailyReadings = dailyRes.error ? [] : (dailyRes.data || []);
       allAnnouncements = newsRes.error ? [] : (newsRes.data || []);
 
-      // Wasserverbrauch (Differenz zum Vormonat je Wohnung) & Kosten berechnen
-      const lastWaterByUnit = {};
-      enrichedReadings = rawMonthly.map(r => {
-        let waterUsed = null;
-        if (r.water_meter_m3 !== null && r.water_meter_m3 !== undefined) {
-          const curr = Number(r.water_meter_m3);
-          if (lastWaterByUnit[r.unit_id] !== undefined) {
-            const diff = curr - lastWaterByUnit[r.unit_id];
-            waterUsed = diff >= 0 ? Number(diff.toFixed(2)) : 0;
-          }
-          lastWaterByUnit[r.unit_id] = curr;
-        }
-        const t = getTariff(r.month);
-        const heatCost = (Number(r.heat_kwh) || 0) * t.heat;
-        const powerCost = (Number(r.power_kwh) || 0) * t.power;
-        const waterCost = (waterUsed || 0) * t.water;
-        return {
-          ...r,
-          monthKey: (r.month || "").slice(0, 7),
-          water_used_m3: waterUsed,
-          est_cost: Number((heatCost + powerCost + waterCost).toFixed(2))
-        };
-      });
+      if (!settingsRes.error && settingsRes.data && settingsRes.data.heat_factor != null) {
+        heatFactor = Number(settingsRes.data.heat_factor);
+      }
+
+      updateFactorUI();
+      recalculateReadings();
 
       // Jahresfilter füllen
       const years = [...new Set(enrichedReadings.map(r => r.monthKey.slice(0, 4)))].sort().reverse();
@@ -772,19 +1062,21 @@
         ? `Stand: ${fmtNum(latestRows[0].water_meter_m3, 2)} m³`
         : (waterUsed !== null ? "Monatsverbrauch" : "noch nicht erfasst");
 
-      const cost = latestRows.reduce((s, r) => s + r.est_cost, 0);
+      const baseCost = latestRows.reduce((s, r) => s + r.base_cost, 0);
+      const lossCost = latestRows.reduce((s, r) => s + r.loss_cost, 0);
+      const totalCost = latestRows.reduce((s, r) => s + r.est_cost, 0);
 
       label.textContent = `Letzter erfasster Monat: ${formatMonth(latestMonth)}`;
       kpiGrid.innerHTML = `
         <div class="kpi heat">
           <div class="kpi-label">Wärme</div>
           <div class="kpi-value">${hasHeat ? fmtNum(heat, 1) + " kWh" : "–"}</div>
-          <div class="kpi-sub">${hasHeat ? "Tarif " + latestMonth.slice(0, 4) : "noch nicht erfasst"}</div>
+          <div class="kpi-sub">${hasHeat ? "Zählerstand · Tarif " + latestMonth.slice(0, 4) : "noch nicht erfasst"}</div>
         </div>
         <div class="kpi power">
           <div class="kpi-label">Strom</div>
           <div class="kpi-value">${hasPower ? fmtNum(power, 1) + " kWh" : "–"}</div>
-          <div class="kpi-sub">${hasPower ? "Tarif " + latestMonth.slice(0, 4) : "noch nicht erfasst"}</div>
+          <div class="kpi-sub">${hasPower ? "Zählerstand · Tarif " + latestMonth.slice(0, 4) : "noch nicht erfasst"}</div>
         </div>
         <div class="kpi water">
           <div class="kpi-label">Wasser</div>
@@ -793,8 +1085,8 @@
         </div>
         <div class="kpi cost">
           <div class="kpi-label">ca. Kosten*</div>
-          <div class="kpi-value">${fmtNum(cost, 2)} €</div>
-          <div class="kpi-sub">nur Verbrauch</div>
+          <div class="kpi-value">${fmtNum(totalCost, 2)} €</div>
+          <div class="kpi-sub">${fmtNum(baseCost, 2)} € Zähler + ${fmtNum(lossCost, 2)} € Verluste</div>
         </div>
       `;
     }
@@ -802,7 +1094,16 @@
     function renderChart() {
       const ctx = document.getElementById("mainChart");
       const titleEl = document.getElementById("chartTitle");
+      const legendEl = document.getElementById("costLegend");
       if (chartInstance) chartInstance.destroy();
+
+      legendEl.classList.toggle("hidden", currentMetric !== "cost");
+
+      const commonTooltip = {
+        mode: "index",
+        intersect: true,
+        events: ["click", "touchstart"]
+      };
 
       if (currentMetric === "daily") {
         titleEl.textContent = "Tagesverbrauch Wärme (letzte 30 Tage)";
@@ -823,9 +1124,11 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: true },
             plugins: {
               legend: { display: false },
               tooltip: {
+                ...commonTooltip,
                 callbacks: {
                   label: c => ` ${fmtNum(c.parsed.y, 1)} kWh`
                 }
@@ -840,19 +1143,71 @@
       const rows = getFilteredReadings();
       const map = {};
       rows.forEach(r => {
-        if (!map[r.monthKey]) map[r.monthKey] = { heat: 0, power: 0, water: 0, cost: 0 };
+        if (!map[r.monthKey]) map[r.monthKey] = { heat: 0, power: 0, water: 0, baseCost: 0, lossCost: 0, cost: 0 };
         map[r.monthKey].heat += Number(r.heat_kwh) || 0;
         map[r.monthKey].power += Number(r.power_kwh) || 0;
         map[r.monthKey].water += Number(r.water_used_m3) || 0;
+        map[r.monthKey].baseCost += r.base_cost;
+        map[r.monthKey].lossCost += r.loss_cost;
         map[r.monthKey].cost += r.est_cost;
       });
       const months = Object.keys(map).sort();
 
+      if (currentMetric === "cost") {
+        const pct = Math.round((heatFactor - 1) * 100);
+        titleEl.textContent = "Geschätzte Verbrauchskosten* (€)";
+        chartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: months.map(formatMonth),
+            datasets: [
+              {
+                label: "Abgelesene Zählerwerte",
+                data: months.map(m => Number(map[m].baseCost.toFixed(2))),
+                backgroundColor: "#059669",
+                borderRadius: { bottomLeft: 6, bottomRight: 6 },
+                stack: "costStack"
+              },
+              {
+                label: `Heizungsverluste (+${pct} %)`,
+                data: months.map(m => Number(map[m].lossCost.toFixed(2))),
+                backgroundColor: "#f59e0b",
+                borderRadius: { topLeft: 6, topRight: 6 },
+                stack: "costStack"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: true },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                ...commonTooltip,
+                callbacks: {
+                  label: c => ` ${c.dataset.label}: ${fmtNum(c.parsed.y, 2)} €`,
+                  footer: items => {
+                    const sum = items.reduce((s, it) => s + (Number(it.parsed.y) || 0), 0);
+                    return `Gesamt (ca.*): ${fmtNum(sum, 2)} €`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true, grace: "18%" }
+            }
+          },
+          plugins: [createBarLabelPlugin("€", 2, true)]
+        });
+        return;
+      }
+
       const cfg = {
-        heat:  { title: "Monatsverbrauch Wärme (kWh)",    color: "#ea580c", unit: "kWh", decimals: 1, barDecimals: 0 },
-        power: { title: "Monatsverbrauch Strom (kWh)",    color: "#2563eb", unit: "kWh", decimals: 1, barDecimals: 0 },
-        water: { title: "Monatsverbrauch Wasser (m³)",    color: "#0891b2", unit: "m³",  decimals: 2, barDecimals: 2 },
-        cost:  { title: "Geschätzte Verbrauchskosten (€)", color: "#059669", unit: "€",   decimals: 2, barDecimals: 2 }
+        heat:  { title: "Monatsverbrauch Wärme (kWh)", color: "#ea580c", unit: "kWh", decimals: 1, barDecimals: 0 },
+        power: { title: "Monatsverbrauch Strom (kWh)", color: "#2563eb", unit: "kWh", decimals: 1, barDecimals: 0 },
+        water: { title: "Monatsverbrauch Wasser (m³)", color: "#0891b2", unit: "m³",  decimals: 2, barDecimals: 2 }
       }[currentMetric];
 
       titleEl.textContent = cfg.title;
@@ -870,9 +1225,11 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: true },
           plugins: {
             legend: { display: false },
             tooltip: {
+              ...commonTooltip,
               callbacks: {
                 label: c => ` ${fmtNum(c.parsed.y, cfg.decimals)} ${cfg.unit}`
               }
@@ -885,12 +1242,14 @@
             }
           }
         },
-        plugins: [createBarLabelPlugin(cfg.unit, cfg.barDecimals)]
+        plugins: [createBarLabelPlugin(cfg.unit, cfg.barDecimals, false)]
       });
     }
 
     function renderTable() {
       const tbody = document.getElementById("readingsBody");
+      const tfoot = document.getElementById("readingsFoot");
+      const summaryEl = document.getElementById("historySummary");
       const yearFilter = document.getElementById("filterYear").value;
 
       // Sortierung: neuester Monat zuerst, innerhalb eines Monats feste Reihenfolge der Wohnungen
@@ -904,9 +1263,44 @@
       if (yearFilter !== "all") rows = rows.filter(r => r.monthKey.startsWith(yearFilter));
 
       if (rows.length === 0) {
+        summaryEl.classList.add("hidden");
+        tfoot.innerHTML = "";
         tbody.innerHTML = '<tr><td colspan="6" style="color: var(--muted);">Keine Daten für diese Auswahl.</td></tr>';
         return;
       }
+
+      // Gesamtsummen für den gewählten Zeitraum berechnen
+      const sumHeat = rows.reduce((s, r) => s + (Number(r.heat_kwh) || 0), 0);
+      const sumPower = rows.reduce((s, r) => s + (Number(r.power_kwh) || 0), 0);
+      const sumWater = rows.reduce((s, r) => s + (r.water_used_m3 || 0), 0);
+      const sumBase = rows.reduce((s, r) => s + r.base_cost, 0);
+      const sumLoss = rows.reduce((s, r) => s + r.loss_cost, 0);
+      const sumCost = rows.reduce((s, r) => s + r.est_cost, 0);
+      const periodLabel = yearFilter === "all" ? "Gesamtzeitraum" : `Jahr ${yearFilter}`;
+
+      summaryEl.classList.remove("hidden");
+      summaryEl.innerHTML = `
+        <div>
+          <div class="summary-item-label">Wärme (${periodLabel})</div>
+          <div class="summary-item-val" style="color: var(--heat);">${fmtNum(sumHeat, 1)} kWh</div>
+          <div class="summary-item-sub">Zählerverbrauch</div>
+        </div>
+        <div>
+          <div class="summary-item-label">Strom (${periodLabel})</div>
+          <div class="summary-item-val" style="color: var(--power);">${fmtNum(sumPower, 1)} kWh</div>
+          <div class="summary-item-sub">Zählerverbrauch</div>
+        </div>
+        <div>
+          <div class="summary-item-label">Wasser (${periodLabel})</div>
+          <div class="summary-item-val" style="color: var(--water);">${fmtNum(sumWater, 2)} m³</div>
+          <div class="summary-item-sub">Verbrauch</div>
+        </div>
+        <div>
+          <div class="summary-item-label">ca. Kosten*</div>
+          <div class="summary-item-val" style="color: var(--cost);">${fmtNum(sumCost, 2)} €</div>
+          <div class="summary-item-sub">inkl. ${fmtNum(sumLoss, 2)} € Verluste</div>
+        </div>
+      `;
 
       let lastMonth = null;
       let monthGroupIndex = -1;
@@ -923,18 +1317,35 @@
 
         return `
           <tr class="${classes.join(" ")}">
-            <td><strong>${formatMonth(r.monthKey)}</strong></td>
-            ${isAdmin ? `<td>${escapeHtml(unitsMap[r.unit_id]?.name || r.unit_id)}</td>` : ""}
+            <td class="sticky-col"><strong>${formatMonth(r.monthKey)}</strong></td>
+            ${isAdmin ? `<td><span class="unit-pill">${escapeHtml(unitsMap[r.unit_id]?.name || r.unit_id)}</span></td>` : ""}
             <td class="num">${r.heat_kwh != null ? fmtNum(r.heat_kwh, 1) + " kWh" : "–"}</td>
             <td class="num">${r.power_kwh != null ? fmtNum(r.power_kwh, 1) + " kWh" : "–"}</td>
             <td class="num">
               ${r.water_used_m3 !== null ? `<strong>${fmtNum(r.water_used_m3, 2)} m³</strong>` : "–"}
               ${r.water_meter_m3 != null ? `<span class="sub-val">Stand: ${fmtNum(r.water_meter_m3, 2)}</span>` : ""}
             </td>
-            <td class="num"><strong>${fmtNum(r.est_cost, 2)} €</strong></td>
+            <td class="num">
+              <strong>${fmtNum(r.est_cost, 2)} €</strong>
+              ${r.loss_cost > 0 ? `<span class="sub-val">inkl. ${fmtNum(r.loss_cost, 2)} € Verluste</span>` : ""}
+            </td>
           </tr>
         `;
       }).join("");
+
+      tfoot.innerHTML = `
+        <tr class="total-row">
+          <td class="sticky-col">Summe (${periodLabel})</td>
+          ${isAdmin ? `<td>–</td>` : ""}
+          <td class="num">${fmtNum(sumHeat, 1)} kWh</td>
+          <td class="num">${fmtNum(sumPower, 1)} kWh</td>
+          <td class="num">${fmtNum(sumWater, 2)} m³</td>
+          <td class="num">
+            ${fmtNum(sumCost, 2)} €
+            ${sumLoss > 0 ? `<span class="sub-val">${fmtNum(sumBase, 2)} € + ${fmtNum(sumLoss, 2)} €</span>` : ""}
+          </td>
+        </tr>
+      `;
     }
 
     function formatMonth(ym) {
